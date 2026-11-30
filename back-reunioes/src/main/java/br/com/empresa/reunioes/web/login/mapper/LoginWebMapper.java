@@ -11,7 +11,6 @@ public final class LoginWebMapper {
         return new LoginResponse(
                 autenticacao.token(),
                 autenticacao.colaborador().getNome(),
-                autenticacao.colaborador().getEmail(),
                 autenticacao.colaborador().getPapel());
     }
 }

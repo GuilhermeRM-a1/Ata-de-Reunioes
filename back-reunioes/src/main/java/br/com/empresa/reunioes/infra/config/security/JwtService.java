@@ -19,7 +19,6 @@ public class JwtService {
 
     public JwtService(
 
-            // secret ainda nao configurada, lembrar depois
             @Value("${api.security.token.secret}") String secret,
             @Value("${api.security.token.issuer}") String issuer
     ) {
