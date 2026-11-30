@@ -35,7 +35,7 @@ public class SecurityConfig {
             SecurityFilter securityFilter,
             RestAuthenticationEntryPoint authenticationEntryPoint,
             RestAccessDeniedHandler accessDeniedHandler,
-            @Value("${app.cors.allowed-origins:http://localhost:4200}") String allowedOrigins) {
+            @Value("${app.cors.allowed-origins}") String allowedOrigins) {
         this.securityFilter = securityFilter;
         this.authenticationEntryPoint = authenticationEntryPoint; 
         this.accessDeniedHandler = accessDeniedHandler;
