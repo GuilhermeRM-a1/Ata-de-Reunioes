@@ -16,8 +16,6 @@ const URL_LOGIN = `${API.auth}/login`;
 const URL_REGISTRO = `${API.auth}/register`;
 const CHAVE_TOKEN = 'token';
 const CHAVE_NOME = 'nome';
-const CHAVE_PAPEL = 'papel';
-const CHAVE_EMAIL = 'email';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -43,8 +41,6 @@ export class AuthService {
   guardarSessao(resposta: LoginResponse): void {
     localStorage.setItem(CHAVE_TOKEN, resposta.token);
     localStorage.setItem(CHAVE_NOME, resposta.nome);
-    localStorage.setItem(CHAVE_EMAIL, resposta.email);
-    localStorage.setItem(CHAVE_PAPEL, resposta.papel);
   }
 
   get token(): string | null {
@@ -56,12 +52,8 @@ export class AuthService {
   }
 
   get papel(): Papel | null {
-    const valor = localStorage.getItem(CHAVE_PAPEL);
+    const valor = this.lerPayload()?.papel;
     return valor === 'ADMIN' || valor === 'USUARIO' ? valor : null;
-  }
-
-  get email(): string | null {
-    return localStorage.getItem(CHAVE_EMAIL);
   }
 
   get isAdmin(): boolean {
@@ -69,27 +61,24 @@ export class AuthService {
   }
 
   get estaLogado(): boolean {
-    const token = this.token;
-    if (!token) {
-      return false;
-    }
-    const expiracao = this.lerExpiracao(token);
-    return expiracao !== null && expiracao * 1000 > Date.now();
+    const exp = this.lerPayload()?.exp;
+    return typeof exp === 'number' && exp * 1000 > Date.now();
   }
 
   sair(): void {
     localStorage.removeItem(CHAVE_TOKEN);
     localStorage.removeItem(CHAVE_NOME);
-    localStorage.removeItem(CHAVE_EMAIL);
-    localStorage.removeItem(CHAVE_PAPEL);
   }
 
-  private lerExpiracao(token: string): number | null {
+  private lerPayload(): { exp?: number; papel?: string } | null {
+    const token = this.token;
+    if (!token) {
+      return null;
+    }
     try {
       const payload = token.split('.')[1];
       const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-      const exp = JSON.parse(json).exp;
-      return typeof exp === 'number' ? exp : null;
+      return JSON.parse(json);
     } catch {
       return null;
     }
